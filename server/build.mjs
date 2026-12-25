@@ -1,0 +1,6 @@
+import fs from 'node:fs';import path from 'node:path';import { build } from 'esbuild';
+const dir='dist/client',assets=path.join(dir,'assets');let html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),files=fs.readdirSync(assets);let css=fs.readFileSync(path.join(assets,files.find(x=>x.endsWith('.css'))),'utf8');
+css=css.replace(/url\((?:["']?)(?:\.\/)?(?:assets\/)?([^)"']+\.jpg)(?:["']?)\)/g,(m,name)=>{let p=path.join(assets,name);return fs.existsSync(p)?'url(data:image/jpeg;base64,'+fs.readFileSync(p).toString('base64')+')':m});
+let js=fs.readFileSync(path.join(assets,files.find(x=>x.endsWith('.js'))),'utf8');
+html=html.replace(/<script[^>]+src="[^"]+"[^>]*><\/script>/g,'').replace(/<link[^>]+rel="stylesheet"[^>]*>/g,'').replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>'<script type="module">'+js.replace(/<\/script/g,'<\\/script')+'</script></body>');
+fs.writeFileSync('server/embedded.js','export const html='+JSON.stringify(html)+';\n');fs.mkdirSync('dist/server',{recursive:true});await build({entryPoints:['server/worker.js'],bundle:true,format:'esm',platform:'browser',outfile:'dist/server/index.js'});if(fs.existsSync('.openai/hosting.json')){fs.mkdirSync('dist/.openai',{recursive:true});fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');}fs.writeFileSync('START-ODYSSEY.html',html);

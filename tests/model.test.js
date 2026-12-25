@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {generate,defaults,destinations,getDest,breakdown,distance,routeKm,optimRoute,replan,settle,suggest,dateLabel} from '../src/model.js';
+test('all destination plans honor day and traveler bounds and unique attractions',()=>{for(const d of destinations)for(let days=1;days<=7;days++){let p=generate({...defaults,destination:d.id,days});assert.equal(p.dayList.length,days);let names=p.dayList.flatMap(x=>x.stops.map(s=>s.name));assert.equal(names.length,new Set(names).size);assert.ok(breakdown(p).total>0);assert.ok(breakdown(p).distanceKm<=p.oldKm+1e-9)}});
+test('clamps invalid inputs',()=>{let p=generate({...defaults,days:99,travelers:99,budget:-1});assert.equal(p.days,7);assert.equal(p.travelers,12);assert.equal(p.budget,1000)});
+test('route optimization never increases route length',()=>{let d=getDest('goa'),stops=[...d.places];assert.ok(routeKm(optimRoute(stops,d),d)<=routeKm(stops,d));assert.equal(distance(stops[0],stops[0]),0)});
+test('estimate category sum matches total',()=>{let b=breakdown(generate(defaults));assert.equal(b.total,b.categories.reduce((n,x)=>n+x[1],0));assert.equal(b.categories.length,4)});
+test('replan preserves other days and unique attractions',()=>{let p=generate(defaults),q=replan(p,1);assert.deepEqual(p.dayList.slice(1),q.dayList.slice(1));let names=q.dayList.flatMap(x=>x.stops.map(s=>s.name));assert.equal(new Set(names).size,names.length)});
+test('split settlement with uneven cents is exact',()=>{let s=settle([{amount:100.01,payer:'A'}],['A','B','C']);assert.equal(s.length,2);assert.equal(Math.round(s.reduce((n,x)=>n+x.amount,0)*100),6667);assert.ok(s.every(x=>x.to==='A'))});
+test('zero expenses have no settlement',()=>assert.deepEqual(settle([],['A','B']),[]));
+test('assistant reflects actual plan budget, not live AI',()=>{let p=generate({...defaults,budget:1000});assert.match(suggest(p,'budget'),/over budget/);assert.match(suggest(p,'weather'),/cannot verify live/);assert.match(suggest(p,'itinerary'),/Day 1/);assert.match(suggest(p,'route'),/straight-line/)});
+test('dates roll month boundary',()=>assert.equal(dateLabel('2027-01-31',1),'1 Feb'));
