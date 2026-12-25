@@ -1,5 +1,7 @@
 # Odyssey AI 2.1 - Worldwide Travel Studio + optional Live AI
 
+**[Public live demo](https://odyssey-ai-travel-studio.orangehamster8.chatgpt.site)** — Live worldwide search, local itinerary planning and budget tools. Optional Groq inference remains disabled without a key.
+
 A **React and Node.js travel intelligence application** with worldwide destination search, route optimization, budget modeling, saved trips and optional Groq AI generation. The frontend is authored in React JSX and modern JavaScript; Vite's small `index.html` is only the React mount point. The original inherited Java backend is not included.
 
 ## Screenshots & demo
