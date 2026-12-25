@@ -1,2 +1,3 @@
-# Generated offline build: keep downloadable but exclude from source-language statistics.
+# Generated release artifacts are downloadable but excluded from source-language statistics.
 START-ODYSSEY.html linguist-generated=true
+release/* linguist-generated=true

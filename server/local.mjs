@@ -1,4 +1,5 @@
-import {createServer} from 'node:http';import {readFileSync} from 'node:fs';import {handleApi} from './api.js';
+import {createServer} from 'node:http';import {readFileSync,existsSync} from 'node:fs';import {gunzipSync} from 'node:zlib';import {handleApi} from './api.js';
 const port=Number(process.env.PORT)||4173;
-const html=readFileSync(new URL('../START-ODYSSEY.html',import.meta.url),'utf8');
+const generated=new URL('../START-ODYSSEY.html',import.meta.url);
+const html=existsSync(generated)?readFileSync(generated,'utf8'):gunzipSync(readFileSync(new URL('../release/studio.html.gz',import.meta.url))).toString('utf8');
 createServer(async (req,res)=>{try{let r;if(req.url.startsWith('/api/')){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>20000){res.writeHead(413);res.end('Request too large');return}chunks.push(chunk)}const init={method:req.method,headers:req.headers};if(req.method!=='GET'&&req.method!=='HEAD')init.body=Buffer.concat(chunks);r=await handleApi(new Request('http://localhost:'+port+req.url,init),process.env,fetch,true)}else{r=new Response(html,{headers:{'content-type':'text/html; charset=utf-8'}})}res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))}catch{res.writeHead(500);res.end('Request failed')}}).listen(port,'127.0.0.1',()=>console.log('Odyssey AI: http://localhost:'+port));
