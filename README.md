@@ -2,6 +2,26 @@
 
 This update replaces the five-city restriction with a worldwide location search and adds a real Groq server integration. This repository contains the complete standalone studio and can run independently of the original Java backend. The original inherited source is not included.
 
+## Screenshots & demo
+
+**[Watch / download the 27-second captioned walkthrough (MP4)](https://raw.githubusercontent.com/XQFKING/Odyssey-AI/main/docs/media/odyssey-demo.mp4)**
+
+The walkthrough uses the actual running Odyssey interface: search Kyoto, Japan, fetch nearby places, generate a two-day local itinerary, inspect route and estimated costs, record a sample expense, and ask the local travel assistant. No API key, real payment, or private account information appears. Live Groq mode is optional and is not shown as active.
+
+### Travel intelligence overview
+
+![Odyssey AI overview dashboard](docs/media/overview.jpg)
+
+### Worldwide itinerary planner and route diagram
+
+![Odyssey AI route explorer and trip planner](docs/media/itinerary.jpg)
+
+### Expense ledger and equal-share settlement
+
+![Odyssey AI expense tracking and group split](docs/media/budget.jpg)
+
+*Screenshots show sample traveler data and illustrative INR estimates, not live prices or bookings.*
+
 ## Start on Windows (Node.js 22+ installed)
 1. Extract this ZIP to a new folder.
 2. Double-click START-LIVE.cmd.
